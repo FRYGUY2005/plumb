@@ -128,8 +128,8 @@ main{pointer-events:none}.panel{pointer-events:auto}.hud{pointer-events:none}.sn
 <main><div class="panel" id="app"></div></main>
 <div id="flash"></div><div class="ring" id="ring"></div><canvas id="fx"></canvas>
 <script>
-fetch("data/index.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(d){boot(d)}).catch(function(e){var a=document.getElementById("app");a.innerHTML="<h2>Couldn\u2019t load the questions</h2><p class=\"sm\">data/index.json wasn\u2019t found next to index.html. If you opened this file by double-clicking it, browsers block that. Run a local server instead (for example <b>python3 -m http.server</b> in this folder) or visit the hosted GitHub Pages address.</p>"});
-function boot(Q){const POOL=Q.POOL,BUILTIN=Q.IDS,G=Q.G||{};
+fetch("questions.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(d){boot(d)}).catch(function(e){var a=document.getElementById("app");a.innerHTML="<h2>Couldn\u2019t load the questions</h2><p class=\"sm\">questions.json wasn\u2019t found next to index.html. Make sure both files are in the same folder. If you opened index.html by double-clicking it, browsers block that. Use your GitHub Pages address instead, or run <b>python3 -m http.server</b> in this folder and open the address it shows.</p>"});
+function boot(Q){const POOL=Q.POOL,BUILTIN=Q.BUILTIN,G=Q.G||{};
 
 const PTS=[10,15,30,60,85,100];
 const TIERS=[["Barnacle","#9fb4c0","⬜"],["Smartfish","#d4e36a","🟨"],["Mackerel","#6fd0e8","🟦"],["Anglerfish","#35e0c0","🟩"],["Giant Squid","#c070ff","🟪"],["Leviathan","#ffe08a","🟧"]];
@@ -249,7 +249,7 @@ Output ONLY a JSON array of objects like {"n":"Name","a":["alias"],"t":2}. No co
 function fromModel(arr){if(arr&&!Array.isArray(arr))arr=arr.answers;const out=[],seen=new Set(),cl=s=>String(s).replace(/[;|]/g," ").replace(/\s+/g," ").trim().slice(0,60);for(const x of arr||[]){if(!x||typeof x.n!=="string")continue;const n=cl(x.n),k=nz(n);if(!n||!k||seen.has(k))continue;seen.add(k);out.push({t:Math.max(0,Math.min(5,x.t|0)),d:n,a:[n,...(Array.isArray(x.a)?x.a.slice(0,3).map(cl).filter(Boolean):[])]})}return out}
 const cacheLocal=(id,s)=>{try{localStorage.setItem("plumb-set-"+id,s)}catch(e){}};
 const BANKC={};
-async function loadBank(q){if(BANKC[q])return BANKC[q];const r=await fetch("data/"+BUILTIN[q]+".json");if(!r.ok)throw{code:"fetch"};const d=await r.json();return BANKC[q]=parse(d.s)}
+async function loadBank(q){return BANKC[q]||(BANKC[q]=parse(BUILTIN[q]))}
 async function getBank(q){const id=pid(q);
  if(BUILTIN[q])return loadBank(q);
  try{const s=localStorage.getItem("plumb-set-"+id);if(s)return parse(s)}catch(e){}
